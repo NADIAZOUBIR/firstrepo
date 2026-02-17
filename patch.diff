@@ -1,0 +1,2493 @@
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000000000000000000000000000000000000..75c61823b87164dde85ad0f2c78c300e011cc8a2
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,3 @@
++__pycache__/
++*.pyc
++.pytest_cache/
+diff --git a/README.md b/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..90893df13fd6e7310b1df5b6e8571e038ca9679c
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,38 @@
++# Cosmic Message Hunt (Godot 4)
++
++Refactored prototype implementing a third-person planetoid exploration loop with local gravity, memory capsules, and persistent Journey Log.
++
++## Implemented
++- Ship Hub scene with two system portals loaded from JSON config.
++- Third-person CharacterBody3D controller with:
++  - walk/run acceleration
++  - grounded + coyote-time jump
++  - parametric jump hold
++  - camera-relative movement on local gravity tangent
++- Gravity system:
++  - `GravityBody` providers per planetoid
++  - `GravityMotor` smooth orientation alignment to dynamic down vector
++  - fallback global gravity
++- Interactions:
++  - raycast action input
++  - memory capsule unlocks
++  - inventory switch/drop
++- Puzzles:
++  - sequence puzzle + terminals
++  - key/lock puzzle using inventory item
++- Minimal creature AI state flow: Idle/Roam/React
++- Cameo triggers + ghost/subtitle director
++- Journey Log + Memory Viewer UI with persistent save (`user://save.json`)
++
++## Key paths
++- `scenes/hub/Hub.tscn`
++- `scenes/systems/System_GamingArcade.tscn`
++- `scenes/systems/System_FootballStadium.tscn`
++- `scripts/player/PlayerController.gd`
++- `scripts/player/GravityMotor.gd`
++- `scripts/core/SaveManager.gd`
++
++## Tests
++```bash
++pytest -q
++```
+diff --git a/data/memories/images/arcade.png b/data/memories/images/arcade.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..130f7b0b6771e6ec60b084674e85d11ba6af57ce
+GIT binary patch
+literal 151
+zcmeAS@N?(olHy`uVBq!ia0vp^4j|0I0wfs{c7_7U98VX=kP61P=NWk!7&w>}?%RJ^
+p`%orCL3ro&UM7$-^1%-?2F4wG85n0zzt9UZ#naW#Wt~$(695LR7hC`U
+
+literal 0
+HcmV?d00001
+
+diff --git a/data/memories/images/football.png b/data/memories/images/football.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..130f7b0b6771e6ec60b084674e85d11ba6af57ce
+GIT binary patch
+literal 151
+zcmeAS@N?(olHy`uVBq!ia0vp^4j|0I0wfs{c7_7U98VX=kP61P=NWk!7&w>}?%RJ^
+p`%orCL3ro&UM7$-^1%-?2F4wG85n0zzt9UZ#naW#Wt~$(695LR7hC`U
+
+literal 0
+HcmV?d00001
+
+diff --git a/data/memories/letters/anime_realm_letter.txt b/data/memories/letters/anime_realm_letter.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..fbc82e484d5864c712b82a57a7be3a09f22228a2
+--- /dev/null
++++ b/data/memories/letters/anime_realm_letter.txt
+@@ -0,0 +1,4 @@
++Seven years isn’t “short”.
++It’s a whole anime arc — with growth, battles, and loyalty.
++You’re the hero who never pretends to be perfect… just keeps moving.
++And I’m proud I got to be in your story from the beginning.
+diff --git a/data/memories/letters/arcade_note.txt b/data/memories/letters/arcade_note.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..5fc4c357cdf0317f63fce0211d70edb6551939ac
+--- /dev/null
++++ b/data/memories/letters/arcade_note.txt
+@@ -0,0 +1,2 @@
++Arcade Star
++You make every challenge feel playful and bright.
+diff --git a/data/memories/letters/atlas_drift_letter.txt b/data/memories/letters/atlas_drift_letter.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d2231770244973fcc85e18714b581518f6a44d4
+--- /dev/null
++++ b/data/memories/letters/atlas_drift_letter.txt
+@@ -0,0 +1,4 @@
++I don’t need a perfect place.
++I need your hand and your laugh next to me.
++If we get lost, it’s fine — you always find the way back to peace.
++I want a lifetime of “first times” with you.
+diff --git a/data/memories/letters/captain_note.txt b/data/memories/letters/captain_note.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c416bc88bdb6dad0f6ae688fd74aa869a4ba512
+--- /dev/null
++++ b/data/memories/letters/captain_note.txt
+@@ -0,0 +1,2 @@
++Captain Note
++Thank you for always leading us with heart.
+diff --git a/data/memories/letters/devils_lounge_letter.txt b/data/memories/letters/devils_lounge_letter.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..e9da6e8a909eec2328cc9211380b0a613ffeed12
+--- /dev/null
++++ b/data/memories/letters/devils_lounge_letter.txt
+@@ -0,0 +1,4 @@
++Your brain is dark — dangerously brilliant.
++But your heart is the cleanest thing I’ve ever held.
++That “evil side” of yours still surprises me… and I love that it’s only playful.
++You’re my favorite contradiction.
+diff --git a/data/memories/letters/dream_cloud_letter.txt b/data/memories/letters/dream_cloud_letter.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..f4435f36f0ef8e14ca45a43036c4d5aad3f61cb3
+--- /dev/null
++++ b/data/memories/letters/dream_cloud_letter.txt
+@@ -0,0 +1,4 @@
++You are my calm.
++The kind of calm that makes the world go quiet.
++Before you, I felt like I had no family.
++With you, I can finally rest — like I belong somewhere.
+diff --git a/data/memories/letters/football_note.txt b/data/memories/letters/football_note.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..52f62e7e73c58438692761d1183103d2a1821c1d
+--- /dev/null
++++ b/data/memories/letters/football_note.txt
+@@ -0,0 +1,2 @@
++Stadium Lights
++I still remember how your face lit up on match days.
+diff --git a/data/memories/letters/football_stadium_letter.txt b/data/memories/letters/football_stadium_letter.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c266dbdccf484035d04435bac99fcd5038f83b9
+--- /dev/null
++++ b/data/memories/letters/football_stadium_letter.txt
+@@ -0,0 +1,4 @@
++I love watching you love things.
++Your face on match day is my favorite celebration.
++You lead with calm — like a captain who never shouts, but everyone listens.
++And somehow, you make me feel like I’m always on the winning team.
+diff --git a/data/memories/letters/gaming_arcade_letter.txt b/data/memories/letters/gaming_arcade_letter.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..b4b6559e89121adeb0fa06105a40f9a9ccbd2201
+--- /dev/null
++++ b/data/memories/letters/gaming_arcade_letter.txt
+@@ -0,0 +1,4 @@
++I knew your name and my heart started speedrunning.
++I didn’t even touch the controller — and I was already shaking.
++With you, every hard level feels safe to retry.
++If love had a “continue” button, I’d press it forever.
+diff --git a/data/memories/letters/garage_galaxy_letter.txt b/data/memories/letters/garage_galaxy_letter.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..07e90d4bb6686bc1174f36677211ad218dd74ecc
+--- /dev/null
++++ b/data/memories/letters/garage_galaxy_letter.txt
+@@ -0,0 +1,4 @@
++You have two speeds: chaos fun… and royal calm.
++Mustang energy when you’re playful.
++Rolls-Royce energy when you take care of me without saying much.
++Wherever you drive, you’re still my home.
+diff --git a/data/memories/letters/suits_city_letter.txt b/data/memories/letters/suits_city_letter.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..8173e3cd609c7dfb379993ab1b144fe8e28a08ad
+--- /dev/null
++++ b/data/memories/letters/suits_city_letter.txt
+@@ -0,0 +1,4 @@
++You walk into a room and the world behaves.
++Not because you’re loud — because you’re certain.
++You’re the kind of handsome that feels illegal, honestly.
++Verdict: guilty… of stealing my peace and making it yours.
+diff --git a/data/memories/letters/valentines_birthday_special.txt b/data/memories/letters/valentines_birthday_special.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c603acabd6462c01bcf20be60a2fd3b11a03e88
+--- /dev/null
++++ b/data/memories/letters/valentines_birthday_special.txt
+@@ -0,0 +1,4 @@
++We met on Valentine’s Day — like the universe was teasing me.
++Then we “really” met on your birthday… and I saw you without glasses.
++Your eyes — that warm yellow — made me fall in a way I couldn’t explain.
++Since then, I’ve kept falling… every day, on purpose.
+diff --git a/data/systems/systems.json b/data/systems/systems.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7695c1a58847912a4c755e1bcf024e991ec2f9c6
+--- /dev/null
++++ b/data/systems/systems.json
+@@ -0,0 +1,44 @@
++{
++  "systems": [
++    {
++      "system_id": "gaming_arcade",
++      "scene": "res://scenes/systems/System_GamingArcade.tscn",
++      "display_name": "Arcade Nebula"
++    },
++    {
++      "system_id": "football_stadium",
++      "scene": "res://scenes/systems/System_FootballStadium.tscn",
++      "display_name": "Stadium Orbit"
++    },
++    {
++      "system_id": "suits_city",
++      "scene": "res://scenes/systems/System_SuitsCity.tscn",
++      "display_name": "Suits City"
++    },
++    {
++      "system_id": "devil_lounge",
++      "scene": "res://scenes/systems/System_DevilsLounge.tscn",
++      "display_name": "Devil’s Lounge"
++    },
++    {
++      "system_id": "anime_realm",
++      "scene": "res://scenes/systems/System_AnimeRealm.tscn",
++      "display_name": "Anime Realm"
++    },
++    {
++      "system_id": "dream_cloud",
++      "scene": "res://scenes/systems/System_DreamCloud.tscn",
++      "display_name": "Dream Cloud"
++    },
++    {
++      "system_id": "atlas_drift",
++      "scene": "res://scenes/systems/System_AtlasDrift.tscn",
++      "display_name": "Atlas Drift"
++    },
++    {
++      "system_id": "garage_galaxy",
++      "scene": "res://scenes/systems/System_GarageGalaxy.tscn",
++      "display_name": "Garage Galaxy"
++    }
++  ]
++}
+diff --git a/project.godot b/project.godot
+new file mode 100644
+index 0000000000000000000000000000000000000000..e1628b592821655a1e84aabb99e1e97057a09cf3
+--- /dev/null
++++ b/project.godot
+@@ -0,0 +1,26 @@
++; Engine configuration file.
++config_version=5
++
++[application]
++config/name="Cosmic Message Hunt"
++run/main_scene="res://scenes/hub/Hub.tscn"
++
++[autoload]
++SaveManager="*res://scripts/core/SaveManager.gd"
++ConfigLoader="*res://scripts/core/ConfigLoader.gd"
++GameState="*res://scripts/core/GameState.gd"
++SoundManager="*res://scripts/core/SoundManager.gd"
++
++[input]
++move_forward={"deadzone":0.2,"events":[{"type":"InputEventKey","physical_keycode":87},{"type":"InputEventKey","physical_keycode":90}]}
++move_back={"deadzone":0.2,"events":[{"type":"InputEventKey","physical_keycode":83}]}
++move_left={"deadzone":0.2,"events":[{"type":"InputEventKey","physical_keycode":65},{"type":"InputEventKey","physical_keycode":81}]}
++move_right={"deadzone":0.2,"events":[{"type":"InputEventKey","physical_keycode":68}]}
++run={"deadzone":0.2,"events":[{"type":"InputEventKey","physical_keycode":16777237}]}
++jump={"deadzone":0.2,"events":[{"type":"InputEventKey","physical_keycode":32}]}
++action={"deadzone":0.2,"events":[{"type":"InputEventMouseButton","button_index":1}]}
++switch_item={"deadzone":0.2,"events":[{"type":"InputEventKey","physical_keycode":69}]}
++drop_item={"deadzone":0.2,"events":[{"type":"InputEventMouseButton","button_index":2}]}
++zoom_in={"deadzone":0.2,"events":[{"type":"InputEventMouseButton","button_index":4}]}
++zoom_out={"deadzone":0.2,"events":[{"type":"InputEventMouseButton","button_index":5}]}
++journey_log={"deadzone":0.2,"events":[{"type":"InputEventKey","physical_keycode":74}]}
+diff --git a/scenes/cameo/CameoGhost.tscn b/scenes/cameo/CameoGhost.tscn
+new file mode 100644
+index 0000000000000000000000000000000000000000..6ca1a3a6810680b8a25d81aae63f2c9d698abdea
+--- /dev/null
++++ b/scenes/cameo/CameoGhost.tscn
+@@ -0,0 +1,6 @@
++[gd_scene load_steps=2 format=3]
++
++[ext_resource type="Script" path="res://scripts/cameo/CameoGhost.gd" id="1"]
++
++[node name="CameoGhost" type="Node3D"]
++script = ExtResource("1")
+diff --git a/scenes/gameplay/MemoryCapsule.tscn b/scenes/gameplay/MemoryCapsule.tscn
+new file mode 100644
+index 0000000000000000000000000000000000000000..432bfdabb9028b1cb01d55d2f0dc22c4bc8cfada
+--- /dev/null
++++ b/scenes/gameplay/MemoryCapsule.tscn
+@@ -0,0 +1,46 @@
++[gd_scene load_steps=8 format=3]
++
++[ext_resource type="Script" path="res://scripts/gameplay/MemoryCapsule.gd" id="1"]
++
++[sub_resource type="SphereShape3D" id="1"]
++radius = 0.6
++
++[sub_resource type="SphereMesh" id="2"]
++radius = 0.35
++height = 0.7
++
++[sub_resource type="StandardMaterial3D" id="3"]
++albedo_color = Color(1, 0.82, 0.55, 1)
++emission_enabled = true
++emission = Color(1, 0.66, 0.25, 1)
++emission_energy_multiplier = 0.45
++roughness = 0.3
++
++[sub_resource type="CylinderMesh" id="4"]
++top_radius = 0.5
++bottom_radius = 0.5
++height = 0.04
++
++[sub_resource type="StandardMaterial3D" id="5"]
++albedo_color = Color(1, 0.9, 0.7, 1)
++emission_enabled = true
++emission = Color(1, 0.85, 0.6, 1)
++emission_energy_multiplier = 0.25
++roughness = 0.4
++
++[node name="MemoryCapsule" type="Area3D"]
++script = ExtResource("1")
++
++[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
++shape = SubResource("1")
++
++[node name="CapsuleMesh" type="MeshInstance3D" parent="."]
++mesh = SubResource("2")
++material_override = SubResource("3")
++
++[node name="FloatRing" type="MeshInstance3D" parent="."]
++mesh = SubResource("4")
++material_override = SubResource("5")
++position = Vector3(0, 0.7, 0)
++
++[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+diff --git a/scenes/hub/Hub.gd b/scenes/hub/Hub.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..6242f4d91702c2ac211136ec816ba459a7ca4a29
+--- /dev/null
++++ b/scenes/hub/Hub.gd
+@@ -0,0 +1,6 @@
++extends Node3D
++
++@onready var ship_label: Label = $SubtitleLayer/ShipStatus
++
++func _ready() -> void:
++	ship_label.text = "Ship Repair Stage: %d/3" % GameState.ship_repair_stage
+diff --git a/scenes/hub/Hub.tscn b/scenes/hub/Hub.tscn
+new file mode 100644
+index 0000000000000000000000000000000000000000..355d7c446ff27826fb0269ff2b23323c609fd3e6
+--- /dev/null
++++ b/scenes/hub/Hub.tscn
+@@ -0,0 +1,77 @@
++[gd_scene load_steps=10 format=3]
++
++[ext_resource type="PackedScene" path="res://scenes/player/Player.tscn" id="1"]
++[ext_resource type="PackedScene" path="res://scenes/player/CameraRig.tscn" id="2"]
++[ext_resource type="PackedScene" path="res://scenes/hub/PlanetPortal.tscn" id="3"]
++[ext_resource type="PackedScene" path="res://scenes/ui/JourneyLog.tscn" id="4"]
++[ext_resource type="Script" path="res://scenes/hub/Hub.gd" id="5"]
++
++[sub_resource type="ProceduralSkyMaterial" id="1"]
++sky_top_color = Color(0.02, 0.03, 0.08, 1)
++sky_horizon_color = Color(0.01, 0.01, 0.03, 1)
++ground_bottom_color = Color(0, 0, 0, 1)
++ground_horizon_color = Color(0, 0, 0, 1)
++
++[sub_resource type="Sky" id="2"]
++sky_material = SubResource("1")
++
++[sub_resource type="Environment" id="3"]
++background_mode = 2
++sky = SubResource("2")
++ambient_light_source = 3
++ambient_light_color = Color(0.35, 0.37, 0.45, 1)
++ambient_light_energy = 0.7
++
++[node name="Hub" type="Node3D"]
++script = ExtResource("5")
++
++[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
++environment = SubResource("3")
++
++[node name="Ship" type="Node3D" parent="."]
++
++[node name="Player" parent="." instance=ExtResource("1")]
++
++[node name="CameraRig" parent="." instance=ExtResource("2")]
++target_path = NodePath("../Player")
++
++[node name="Portals" type="Node3D" parent="."]
++
++[node name="Portal_Gaming" parent="Portals" instance=ExtResource("3")]
++system_id = "gaming_arcade"
++position = Vector3(6, 0, 0)
++
++[node name="Portal_Football" parent="Portals" instance=ExtResource("3")]
++system_id = "football_stadium"
++position = Vector3(4, 0, 4)
++
++[node name="Portal_SuitsCity" parent="Portals" instance=ExtResource("3")]
++system_id = "suits_city"
++position = Vector3(0, 0, 6)
++
++[node name="Portal_DevilsLounge" parent="Portals" instance=ExtResource("3")]
++system_id = "devil_lounge"
++position = Vector3(-4, 0, 4)
++
++[node name="Portal_AnimeRealm" parent="Portals" instance=ExtResource("3")]
++system_id = "anime_realm"
++position = Vector3(-6, 0, 0)
++
++[node name="Portal_DreamCloud" parent="Portals" instance=ExtResource("3")]
++system_id = "dream_cloud"
++position = Vector3(-4, 0, -4)
++
++[node name="Portal_AtlasDrift" parent="Portals" instance=ExtResource("3")]
++system_id = "atlas_drift"
++position = Vector3(0, 0, -6)
++
++[node name="Portal_GarageGalaxy" parent="Portals" instance=ExtResource("3")]
++system_id = "garage_galaxy"
++position = Vector3(4, 0, -4)
++
++[node name="UI" parent="." instance=ExtResource("4")]
++
++[node name="SubtitleLayer" type="CanvasLayer" parent="."]
++
++[node name="ShipStatus" type="Label" parent="SubtitleLayer"]
++text = "Ship Repair Stage"
+diff --git a/scenes/hub/PlanetPortal.tscn b/scenes/hub/PlanetPortal.tscn
+new file mode 100644
+index 0000000000000000000000000000000000000000..bccc344f71ae3ec96f1202546e1208deac6ea0e6
+--- /dev/null
++++ b/scenes/hub/PlanetPortal.tscn
+@@ -0,0 +1,44 @@
++[gd_scene load_steps=8 format=3]
++
++[ext_resource type="Script" path="res://scripts/world/PlanetPortal.gd" id="1"]
++
++[sub_resource type="SphereShape3D" id="1"]
++radius = 1.2
++
++[sub_resource type="SphereMesh" id="2"]
++radius = 1.0
++height = 2.0
++
++[sub_resource type="StandardMaterial3D" id="3"]
++albedo_color = Color(0.45, 0.95, 1, 0.85)
++emission_enabled = true
++emission = Color(0.2, 0.9, 1, 1)
++emission_energy_multiplier = 0.55
++roughness = 0.25
++
++[sub_resource type="CylinderMesh" id="4"]
++top_radius = 1.45
++bottom_radius = 1.45
++height = 0.08
++
++[sub_resource type="StandardMaterial3D" id="5"]
++albedo_color = Color(0.6, 1, 1, 1)
++emission_enabled = true
++emission = Color(0.35, 0.95, 1, 1)
++emission_energy_multiplier = 0.45
++roughness = 0.4
++
++[node name="PlanetPortal" type="Area3D"]
++script = ExtResource("1")
++
++[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
++shape = SubResource("1")
++
++[node name="PortalMesh" type="MeshInstance3D" parent="."]
++mesh = SubResource("2")
++material_override = SubResource("3")
++
++[node name="PortalRing" type="MeshInstance3D" parent="."]
++mesh = SubResource("4")
++material_override = SubResource("5")
++position = Vector3(0, 0.05, 0)
+diff --git a/scenes/player/CameraRig.tscn b/scenes/player/CameraRig.tscn
+new file mode 100644
+index 0000000000000000000000000000000000000000..6d58aa20b873b89b34bdf3616e10bfc276fd0ad0
+--- /dev/null
++++ b/scenes/player/CameraRig.tscn
+@@ -0,0 +1,14 @@
++[gd_scene load_steps=2 format=3]
++
++[ext_resource type="Script" path="res://scripts/player/CameraRig.gd" id="1"]
++
++[node name="CameraRig" type="Node3D"]
++script = ExtResource("1")
++
++[node name="Pivot" type="Node3D" parent="."]
++
++[node name="SpringArm3D" type="SpringArm3D" parent="Pivot"]
++spring_length = 6.0
++
++[node name="Camera3D" type="Camera3D" parent="Pivot/SpringArm3D"]
++current = true
+diff --git a/scenes/player/Player.tscn b/scenes/player/Player.tscn
+new file mode 100644
+index 0000000000000000000000000000000000000000..2b8b4e5e999551bcee78b68e306c797bbe4791ad
+--- /dev/null
++++ b/scenes/player/Player.tscn
+@@ -0,0 +1,52 @@
++[gd_scene load_steps=11 format=3]
++
++[ext_resource type="Script" path="res://scripts/player/PlayerController.gd" id="1"]
++[ext_resource type="Script" path="res://scripts/player/InteractionRay.gd" id="2"]
++[ext_resource type="Script" path="res://scripts/player/GravityMotor.gd" id="3"]
++[ext_resource type="Script" path="res://scripts/gameplay/Inventory.gd" id="4"]
++
++[sub_resource type="CapsuleShape3D" id="1"]
++height = 1.2
++radius = 0.4
++
++[sub_resource type="SphereShape3D" id="2"]
++radius = 6.0
++
++[sub_resource type="CapsuleMesh" id="3"]
++height = 1.2
++radius = 0.35
++
++[sub_resource type="StandardMaterial3D" id="4"]
++albedo_color = Color(0.82, 0.74, 0.95, 1)
++roughness = 0.2
++metallic = 0.0
++
++[node name="Player" type="CharacterBody3D" groups=["player"]]
++script = ExtResource("1")
++
++[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
++shape = SubResource("1")
++
++[node name="Visual" type="Node3D" parent="."]
++
++[node name="MeshInstance3D" type="MeshInstance3D" parent="Visual"]
++mesh = SubResource("3")
++material_override = SubResource("4")
++
++[node name="GroundCast" type="RayCast3D" parent="."]
++target_position = Vector3(0, -1.4, 0)
++
++[node name="InteractionRay" type="RayCast3D" parent="."]
++script = ExtResource("2")
++target_position = Vector3(0, 0, -3)
++
++[node name="GravitySensor" type="Area3D" parent="."]
++
++[node name="CollisionShape3D" type="CollisionShape3D" parent="GravitySensor"]
++shape = SubResource("2")
++
++[node name="GravityMotor" type="Node" parent="."]
++script = ExtResource("3")
++
++[node name="Inventory" type="Node" parent="."]
++script = ExtResource("4")
+diff --git a/scenes/systems/SystemTemplate.tscn b/scenes/systems/SystemTemplate.tscn
+new file mode 100644
+index 0000000000000000000000000000000000000000..5ce4bc7d24e0cd2c8ff7d235a14cf8d874c8c113
+--- /dev/null
++++ b/scenes/systems/SystemTemplate.tscn
+@@ -0,0 +1,112 @@
++[gd_scene load_steps=20 format=3]
++
++[ext_resource type="Script" path="res://scripts/world/SystemManager.gd" id="1"]
++[ext_resource type="PackedScene" path="res://scenes/player/Player.tscn" id="2"]
++[ext_resource type="PackedScene" path="res://scenes/player/CameraRig.tscn" id="3"]
++[ext_resource type="Script" path="res://scripts/world/GravityBody.gd" id="4"]
++[ext_resource type="PackedScene" path="res://scenes/gameplay/MemoryCapsule.tscn" id="5"]
++[ext_resource type="Script" path="res://scripts/puzzles/PuzzleState.gd" id="6"]
++[ext_resource type="Script" path="res://scripts/cameo/CameoDirector.gd" id="7"]
++[ext_resource type="PackedScene" path="res://scenes/cameo/CameoGhost.tscn" id="8"]
++[ext_resource type="Script" path="res://scripts/world/ExitPortal.gd" id="9"]
++[ext_resource type="Script" path="res://scripts/ai/CreatureAI.gd" id="10"]
++[ext_resource type="PackedScene" path="res://scenes/ui/JourneyLog.tscn" id="11"]
++
++[sub_resource type="SphereShape3D" id="1"]
++radius = 10.0
++
++[sub_resource type="SphereMesh" id="2"]
++radius = 4.0
++height = 8.0
++
++[sub_resource type="StandardMaterial3D" id="3"]
++albedo_color = Color(0.5, 0.58, 0.72, 1)
++roughness = 0.9
++
++[sub_resource type="ProceduralSkyMaterial" id="4"]
++sky_top_color = Color(0.02, 0.03, 0.08, 1)
++sky_horizon_color = Color(0.01, 0.01, 0.03, 1)
++ground_bottom_color = Color(0, 0, 0, 1)
++ground_horizon_color = Color(0, 0, 0, 1)
++
++[sub_resource type="Sky" id="5"]
++sky_material = SubResource("4")
++
++[sub_resource type="Environment" id="6"]
++background_mode = 2
++sky = SubResource("5")
++ambient_light_source = 3
++ambient_light_color = Color(0.34, 0.36, 0.42, 1)
++ambient_light_energy = 0.75
++
++[node name="SystemRoot" type="Node3D"]
++script = ExtResource("1")
++
++[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
++environment = SubResource("6")
++
++[node name="SunLight" type="DirectionalLight3D" parent="."]
++light_energy = 1.35
++rotation = Vector3(-0.8, -0.8, 0)
++
++[node name="FillLight" type="OmniLight3D" parent="."]
++light_energy = 0.45
++omni_range = 22.0
++position = Vector3(0, 6, 0)
++
++[node name="Player" parent="." instance=ExtResource("2")]
++
++[node name="CameraRig" parent="." instance=ExtResource("3")]
++target_path = NodePath("../Player")
++
++[node name="PuzzleState" type="Node" parent="."]
++script = ExtResource("6")
++
++[node name="Planetoids" type="Node3D" parent="."]
++
++[node name="Planetoid_01" type="StaticBody3D" parent="Planetoids"]
++
++[node name="PlanetMesh" type="MeshInstance3D" parent="Planetoids/Planetoid_01"]
++mesh = SubResource("2")
++material_override = SubResource("3")
++
++[node name="GravityBody" type="Area3D" parent="Planetoids/Planetoid_01"]
++script = ExtResource("4")
++
++[node name="CollisionShape3D" type="CollisionShape3D" parent="Planetoids/Planetoid_01/GravityBody"]
++shape = SubResource("1")
++
++[node name="Capsules" type="Node3D" parent="."]
++
++[node name="MemoryCapsule_01" parent="Capsules" instance=ExtResource("5")]
++capsule_id = "template_capsule_01"
++title = "Template Memory"
++system_id = "template"
++payload_type = "letter"
++payload_path = "res://data/memories/letters/gaming_arcade_letter.txt"
++position = Vector3(2, 4.4, 0)
++
++[node name="Creatures" type="Node3D" parent="."]
++
++[node name="Creature_01" type="CharacterBody3D" parent="Creatures"]
++script = ExtResource("10")
++friendly = true
++position = Vector3(3, 4.2, 3)
++
++[node name="CameoDirector" type="Node3D" parent="."]
++script = ExtResource("7")
++ghost_scene = ExtResource("8")
++subtitle_label_path = NodePath("../SubtitleLayer/Subtitle")
++
++[node name="Cameos" type="Node3D" parent="."]
++
++[node name="ExitPortal" type="Area3D" parent="."]
++script = ExtResource("9")
++position = Vector3(0, 4.2, -7)
++
++[node name="JourneyLog" parent="." instance=ExtResource("11")]
++
++[node name="SubtitleLayer" type="CanvasLayer" parent="."]
++
++[node name="Subtitle" type="Label" parent="SubtitleLayer"]
++text = ""
+diff --git a/scenes/systems/System_AnimeRealm.tscn b/scenes/systems/System_AnimeRealm.tscn
+new file mode 100644
+index 0000000000000000000000000000000000000000..1fbe1bdfcb388e5faae91bdaba7aafe547df1bde
+--- /dev/null
++++ b/scenes/systems/System_AnimeRealm.tscn
+@@ -0,0 +1,63 @@
++[gd_scene load_steps=12 format=3]
++
++[ext_resource type="PackedScene" path="res://scenes/systems/SystemTemplate.tscn" id="1"]
++[ext_resource type="PackedScene" path="res://scenes/gameplay/MemoryCapsule.tscn" id="2"]
++[ext_resource type="Script" path="res://scripts/cameo/CameoTrigger.gd" id="3"]
++
++[sub_resource type="StandardMaterial3D" id="1"]
++albedo_color = Color(0.96, 0.66, 0.48, 1)
++roughness = 0.88
++
++[sub_resource type="BoxMesh" id="2"]
++size = Vector3(0.16, 1.2, 0.16)
++
++[sub_resource type="BoxMesh" id="3"]
++size = Vector3(1.2, 0.14, 0.18)
++
++[sub_resource type="StandardMaterial3D" id="4"]
++albedo_color = Color(0.78, 0.2, 0.16, 1)
++
++[node name="System_AnimeRealm" instance=ExtResource("1")]
++system_id = "anime_realm"
++
++[node name="MemoryCapsule_01" parent="Capsules"]
++capsule_id = "anime_realm_01"
++title = "Seven Seasons"
++system_id = "anime_realm"
++payload_type = "letter"
++payload_path = "res://data/memories/letters/anime_realm_letter.txt"
++hint_text = "At the hero gate stone"
++position = Vector3(0.2, 4.2, 1.6)
++
++[node name="MemoryCapsule_02" parent="Capsules" instance=ExtResource("2")]
++capsule_id = "anime_realm_02"
++title = "Seven Seasons"
++system_id = "anime_realm"
++payload_type = "letter"
++payload_path = "res://data/memories/letters/anime_realm_letter.txt"
++position = Vector3(-3, 4.2, -3)
++
++[node name="AnimeCameo" type="Area3D" parent="Cameos"]
++script = ExtResource("3")
++trigger_type = "OnEnterZone"
++subtitle = "Main-character energy, always."
++
++[node name="PlanetMesh" parent="Planetoids/Planetoid_01"]
++material_override = SubResource("1")
++
++[node name="ThemeProps" type="Node3D" parent="Planetoids/Planetoid_01"]
++
++[node name="ToriiPillarLeft" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("2")
++material_override = SubResource("4")
++position = Vector3(-0.6, 4.55, 0.6)
++
++[node name="ToriiPillarRight" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("2")
++material_override = SubResource("4")
++position = Vector3(0.6, 4.55, 0.6)
++
++[node name="ToriiTop" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("3")
++material_override = SubResource("4")
++position = Vector3(0, 5.15, 0.6)
+diff --git a/scenes/systems/System_AtlasDrift.tscn b/scenes/systems/System_AtlasDrift.tscn
+new file mode 100644
+index 0000000000000000000000000000000000000000..ce098e8279d96c2b57cfae6b3d278bb5e49134ae
+--- /dev/null
++++ b/scenes/systems/System_AtlasDrift.tscn
+@@ -0,0 +1,71 @@
++[gd_scene load_steps=14 format=3]
++
++[ext_resource type="PackedScene" path="res://scenes/systems/SystemTemplate.tscn" id="1"]
++[ext_resource type="PackedScene" path="res://scenes/gameplay/MemoryCapsule.tscn" id="2"]
++[ext_resource type="Script" path="res://scripts/cameo/CameoTrigger.gd" id="3"]
++
++[sub_resource type="StandardMaterial3D" id="1"]
++albedo_color = Color(0.35, 0.62, 0.86, 1)
++roughness = 0.9
++
++[sub_resource type="CylinderMesh" id="2"]
++top_radius = 0.06
++bottom_radius = 0.06
++height = 0.9
++
++[sub_resource type="BoxMesh" id="3"]
++size = Vector3(0.55, 0.35, 0.05)
++
++[sub_resource type="StandardMaterial3D" id="4"]
++albedo_color = Color(0.84, 0.7, 0.44, 1)
++
++[sub_resource type="BoxMesh" id="5"]
++size = Vector3(0.45, 0.3, 0.25)
++
++[sub_resource type="StandardMaterial3D" id="6"]
++albedo_color = Color(0.53, 0.31, 0.2, 1)
++
++[node name="System_AtlasDrift" instance=ExtResource("1")]
++system_id = "atlas_drift"
++
++[node name="MemoryCapsule_01" parent="Capsules"]
++capsule_id = "atlas_drift_01"
++title = "Boarding Pass"
++system_id = "atlas_drift"
++payload_type = "letter"
++payload_path = "res://data/memories/letters/atlas_drift_letter.txt"
++hint_text = "By the passport beacon"
++position = Vector3(0.4, 4.2, 1.4)
++
++[node name="MemoryCapsule_02" parent="Capsules" instance=ExtResource("2")]
++capsule_id = "atlas_drift_02"
++title = "Boarding Pass"
++system_id = "atlas_drift"
++payload_type = "letter"
++payload_path = "res://data/memories/letters/atlas_drift_letter.txt"
++position = Vector3(-4, 4.2, 1)
++
++[node name="AtlasCameo" type="Area3D" parent="Cameos"]
++script = ExtResource("3")
++trigger_type = "OnEnterZone"
++subtitle = "Anywhere with you is the right map."
++
++[node name="PlanetMesh" parent="Planetoids/Planetoid_01"]
++material_override = SubResource("1")
++
++[node name="ThemeProps" type="Node3D" parent="Planetoids/Planetoid_01"]
++
++[node name="SignPole" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("2")
++material_override = SubResource("6")
++position = Vector3(0.9, 4.55, 0.9)
++
++[node name="SignBoard" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("3")
++material_override = SubResource("4")
++position = Vector3(1.1, 4.95, 0.9)
++
++[node name="Suitcase" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("5")
++material_override = SubResource("6")
++position = Vector3(-0.3, 4.15, 1.4)
+diff --git a/scenes/systems/System_DevilsLounge.tscn b/scenes/systems/System_DevilsLounge.tscn
+new file mode 100644
+index 0000000000000000000000000000000000000000..811e20b6df28cad980906df2aa0922240264f774
+--- /dev/null
++++ b/scenes/systems/System_DevilsLounge.tscn
+@@ -0,0 +1,79 @@
++[gd_scene load_steps=14 format=3]
++
++[ext_resource type="PackedScene" path="res://scenes/systems/SystemTemplate.tscn" id="1"]
++[ext_resource type="PackedScene" path="res://scenes/gameplay/MemoryCapsule.tscn" id="2"]
++[ext_resource type="Script" path="res://scripts/cameo/CameoTrigger.gd" id="3"]
++
++[sub_resource type="StandardMaterial3D" id="1"]
++albedo_color = Color(0.38, 0.08, 0.12, 1)
++roughness = 0.92
++
++[sub_resource type="BoxMesh" id="2"]
++size = Vector3(1.2, 0.18, 0.7)
++
++[sub_resource type="BoxMesh" id="3"]
++size = Vector3(0.2, 0.28, 0.7)
++
++[sub_resource type="StandardMaterial3D" id="4"]
++albedo_color = Color(0.08, 0.08, 0.1, 1)
++
++[sub_resource type="CylinderMesh" id="5"]
++top_radius = 0.2
++bottom_radius = 0.2
++height = 0.6
++
++[sub_resource type="StandardMaterial3D" id="6"]
++albedo_color = Color(1, 0.82, 0.55, 1)
++emission_enabled = true
++emission = Color(1, 0.65, 0.35, 1)
++emission_energy_multiplier = 0.25
++
++[node name="System_DevilsLounge" instance=ExtResource("1")]
++system_id = "devil_lounge"
++
++[node name="MemoryCapsule_01" parent="Capsules"]
++capsule_id = "devil_lounge_01"
++title = "White Heart, Dark Brain"
++system_id = "devil_lounge"
++payload_type = "letter"
++payload_path = "res://data/memories/letters/devils_lounge_letter.txt"
++hint_text = "Near the piano lounge rock"
++position = Vector3(0.5, 4.2, 1.2)
++
++[node name="MemoryCapsule_02" parent="Capsules" instance=ExtResource("2")]
++capsule_id = "devil_lounge_02"
++title = "White Heart, Dark Brain"
++system_id = "devil_lounge"
++payload_type = "letter"
++payload_path = "res://data/memories/letters/devils_lounge_letter.txt"
++position = Vector3(3, 4.2, -2)
++
++[node name="DevilsCameo" type="Area3D" parent="Cameos"]
++script = ExtResource("3")
++trigger_type = "OnEnterZone"
++subtitle = "Your dangerous genius is my favorite melody."
++
++[node name="PlanetMesh" parent="Planetoids/Planetoid_01"]
++material_override = SubResource("1")
++
++[node name="ThemeProps" type="Node3D" parent="Planetoids/Planetoid_01"]
++
++[node name="PianoBody" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("2")
++material_override = SubResource("4")
++position = Vector3(1.2, 4.12, 0.8)
++
++[node name="PianoSide" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("3")
++material_override = SubResource("4")
++position = Vector3(0.6, 4.22, 0.8)
++
++[node name="PianoBack" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("3")
++material_override = SubResource("4")
++position = Vector3(1.8, 4.22, 0.8)
++
++[node name="Spotlight" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("5")
++material_override = SubResource("6")
++position = Vector3(-0.6, 4.3, 1.4)
+diff --git a/scenes/systems/System_DreamCloud.tscn b/scenes/systems/System_DreamCloud.tscn
+new file mode 100644
+index 0000000000000000000000000000000000000000..b2180c454f33c25641b3d5bce3a3f49b4cc15fe4
+--- /dev/null
++++ b/scenes/systems/System_DreamCloud.tscn
+@@ -0,0 +1,63 @@
++[gd_scene load_steps=12 format=3]
++
++[ext_resource type="PackedScene" path="res://scenes/systems/SystemTemplate.tscn" id="1"]
++[ext_resource type="PackedScene" path="res://scenes/gameplay/MemoryCapsule.tscn" id="2"]
++[ext_resource type="Script" path="res://scripts/cameo/CameoTrigger.gd" id="3"]
++
++[sub_resource type="StandardMaterial3D" id="1"]
++albedo_color = Color(0.78, 0.9, 0.98, 1)
++roughness = 0.9
++
++[sub_resource type="SphereMesh" id="2"]
++radius = 0.35
++height = 0.7
++
++[sub_resource type="StandardMaterial3D" id="3"]
++albedo_color = Color(0.95, 0.98, 1, 0.55)
++transparency = 1
++roughness = 0.6
++
++[node name="System_DreamCloud" instance=ExtResource("1")]
++system_id = "dream_cloud"
++
++[node name="MemoryCapsule_01" parent="Capsules"]
++capsule_id = "dream_cloud_01"
++title = "Safe Sleep"
++system_id = "dream_cloud"
++payload_type = "letter"
++payload_path = "res://data/memories/letters/dream_cloud_letter.txt"
++hint_text = "On the quiet cloud ledge"
++position = Vector3(0.5, 4.2, 1.4)
++
++[node name="MemoryCapsule_02" parent="Capsules" instance=ExtResource("2")]
++capsule_id = "dream_cloud_02"
++title = "Safe Sleep"
++system_id = "dream_cloud"
++payload_type = "letter"
++payload_path = "res://data/memories/letters/dream_cloud_letter.txt"
++position = Vector3(2, 4.2, 4)
++
++[node name="DreamCameo" type="Area3D" parent="Cameos"]
++script = ExtResource("3")
++trigger_type = "OnEnterZone"
++subtitle = "You are my soft place to land."
++
++[node name="PlanetMesh" parent="Planetoids/Planetoid_01"]
++material_override = SubResource("1")
++
++[node name="ThemeProps" type="Node3D" parent="Planetoids/Planetoid_01"]
++
++[node name="CloudPuff01" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("2")
++material_override = SubResource("3")
++position = Vector3(1.1, 4.45, 0.8)
++
++[node name="CloudPuff02" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("2")
++material_override = SubResource("3")
++position = Vector3(1.6, 4.35, 1.1)
++
++[node name="CloudPuff03" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("2")
++material_override = SubResource("3")
++position = Vector3(0.7, 4.3, 1.2)
+diff --git a/scenes/systems/System_FootballStadium.tscn b/scenes/systems/System_FootballStadium.tscn
+new file mode 100644
+index 0000000000000000000000000000000000000000..e05f3fd28fa54d459a03add378da45ea76523da2
+--- /dev/null
++++ b/scenes/systems/System_FootballStadium.tscn
+@@ -0,0 +1,114 @@
++[gd_scene load_steps=20 format=3]
++
++[ext_resource type="PackedScene" path="res://scenes/systems/SystemTemplate.tscn" id="1"]
++[ext_resource type="Script" path="res://scripts/puzzles/KeyLockPuzzle.gd" id="2"]
++[ext_resource type="Script" path="res://scripts/puzzles/KeyLockInteractable.gd" id="3"]
++[ext_resource type="Script" path="res://scripts/gameplay/ItemPickup.gd" id="4"]
++[ext_resource type="Script" path="res://scripts/cameo/CameoTrigger.gd" id="5"]
++[ext_resource type="PackedScene" path="res://scenes/gameplay/MemoryCapsule.tscn" id="6"]
++
++[sub_resource type="StandardMaterial3D" id="1"]
++albedo_color = Color(0.2, 0.55, 0.22, 1)
++roughness = 0.92
++
++[sub_resource type="BoxMesh" id="2"]
++size = Vector3(2.4, 0.04, 0.2)
++
++[sub_resource type="StandardMaterial3D" id="3"]
++albedo_color = Color(0.96, 0.96, 0.96, 1)
++
++[sub_resource type="BoxMesh" id="4"]
++size = Vector3(0.08, 0.7, 0.08)
++
++[sub_resource type="BoxMesh" id="5"]
++size = Vector3(0.4, 0.4, 0.4)
++
++[sub_resource type="StandardMaterial3D" id="6"]
++albedo_color = Color(0.95, 0.87, 0.2, 1)
++
++[sub_resource type="StandardMaterial3D" id="7"]
++albedo_color = Color(0.95, 0.95, 1, 1)
++
++[node name="System_FootballStadium" instance=ExtResource("1")]
++system_id = "football_stadium"
++
++[node name="MemoryCapsule_01" parent="Capsules"]
++capsule_id = "football_01"
++title = "Stadium Lights"
++system_id = "football_stadium"
++payload_type = "letter"
++payload_path = "res://data/memories/letters/football_stadium_letter.txt"
++required_puzzle = "football_keylock"
++position = Vector3(0.5, 4.2, 1.8)
++
++[node name="MemoryCapsule_02" parent="Capsules" instance=ExtResource("6")]
++capsule_id = "football_02"
++title = "Stadium Lights"
++system_id = "football_stadium"
++payload_type = "letter"
++payload_path = "res://data/memories/letters/football_stadium_letter.txt"
++position = Vector3(4, 4.2, 2)
++
++[node name="MemoryCapsule_03" parent="Capsules" instance=ExtResource("6")]
++capsule_id = "football_03"
++title = "Captain Note"
++system_id = "football_stadium"
++payload_type = "letter"
++payload_path = "res://data/memories/letters/captain_note.txt"
++position = Vector3(-4, 4.2, 1)
++
++[node name="Puzzles" type="Node3D" parent="."]
++
++[node name="FootballKeylock" type="Node3D" parent="Puzzles"]
++script = ExtResource("2")
++puzzle_id = "football_keylock"
++required_item_id = "stadium_key"
++
++[node name="StadiumKeyPickup" type="Area3D" parent="Puzzles"]
++script = ExtResource("4")
++item_id = "stadium_key"
++display_name = "Stadium Key"
++position = Vector3(5, 4.1, 0)
++
++[node name="MeshInstance3D" type="MeshInstance3D" parent="Puzzles/StadiumKeyPickup"]
++mesh = SubResource("5")
++material_override = SubResource("6")
++
++[node name="StadiumLock" type="StaticBody3D" parent="Puzzles"]
++script = ExtResource("3")
++puzzle_path = NodePath("../FootballKeylock")
++position = Vector3(1, 4.1, -1)
++
++[node name="MeshInstance3D" type="MeshInstance3D" parent="Puzzles/StadiumLock"]
++mesh = SubResource("5")
++material_override = SubResource("7")
++
++[node name="FootballCameo" type="Area3D" parent="Cameos"]
++script = ExtResource("5")
++trigger_type = "OnEnterZone"
++subtitle = "One more leap — you're doing amazing."
++
++[node name="PlanetMesh" parent="Planetoids/Planetoid_01"]
++material_override = SubResource("1")
++
++[node name="ThemeProps" type="Node3D" parent="Planetoids/Planetoid_01"]
++
++[node name="FieldLine01" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("2")
++material_override = SubResource("3")
++position = Vector3(0, 4.04, 0.6)
++
++[node name="FieldLine02" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("2")
++material_override = SubResource("3")
++position = Vector3(0, 4.04, -0.6)
++
++[node name="GoalPostLeft" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("4")
++material_override = SubResource("3")
++position = Vector3(-1.4, 4.35, 1.0)
++
++[node name="GoalPostRight" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("4")
++material_override = SubResource("3")
++position = Vector3(1.4, 4.35, 1.0)
+diff --git a/scenes/systems/System_GamingArcade.tscn b/scenes/systems/System_GamingArcade.tscn
+new file mode 100644
+index 0000000000000000000000000000000000000000..1387a88c8d7f7cbdcca3eea9db528b9d698b76c0
+--- /dev/null
++++ b/scenes/systems/System_GamingArcade.tscn
+@@ -0,0 +1,123 @@
++[gd_scene load_steps=18 format=3]
++
++[ext_resource type="PackedScene" path="res://scenes/systems/SystemTemplate.tscn" id="1"]
++[ext_resource type="Script" path="res://scripts/puzzles/SequencePuzzle.gd" id="2"]
++[ext_resource type="Script" path="res://scripts/puzzles/SequenceTerminal.gd" id="3"]
++[ext_resource type="Script" path="res://scripts/cameo/CameoTrigger.gd" id="4"]
++[ext_resource type="PackedScene" path="res://scenes/gameplay/MemoryCapsule.tscn" id="5"]
++
++[sub_resource type="StandardMaterial3D" id="1"]
++albedo_color = Color(0.46, 0.2, 0.72, 1)
++roughness = 0.86
++
++[sub_resource type="BoxMesh" id="2"]
++size = Vector3(0.7, 1.3, 0.6)
++
++[sub_resource type="StandardMaterial3D" id="3"]
++albedo_color = Color(0.22, 0.2, 0.3, 1)
++
++[sub_resource type="CylinderMesh" id="4"]
++top_radius = 1.2
++bottom_radius = 1.2
++height = 0.05
++
++[sub_resource type="StandardMaterial3D" id="5"]
++albedo_color = Color(0.67, 0.3, 0.95, 1)
++emission_enabled = true
++emission = Color(0.67, 0.3, 0.95, 1)
++emission_energy_multiplier = 0.35
++
++[sub_resource type="BoxMesh" id="6"]
++size = Vector3(0.45, 0.8, 0.45)
++
++[sub_resource type="StandardMaterial3D" id="7"]
++albedo_color = Color(0.3, 0.92, 0.92, 1)
++
++[node name="System_GamingArcade" instance=ExtResource("1")]
++system_id = "gaming_arcade"
++
++[node name="MemoryCapsule_01" parent="Capsules"]
++capsule_id = "gaming_01"
++title = "Arcade Star"
++system_id = "gaming_arcade"
++payload_type = "letter"
++payload_path = "res://data/memories/letters/gaming_arcade_letter.txt"
++hint_text = "Near the bright terminal ring"
++required_puzzle = "arcade_sequence"
++position = Vector3(1.5, 4.2, -0.8)
++
++[node name="MemoryCapsule_02" parent="Capsules" instance=ExtResource("5")]
++capsule_id = "gaming_02"
++title = "Arcade Star"
++system_id = "gaming_arcade"
++payload_type = "letter"
++payload_path = "res://data/memories/letters/gaming_arcade_letter.txt"
++position = Vector3(-2.8, 4.2, 2.2)
++
++[node name="Puzzles" type="Node3D" parent="."]
++
++[node name="ArcadeSequence" type="Node3D" parent="Puzzles"]
++script = ExtResource("2")
++puzzle_id = "arcade_sequence"
++correct_order = Array[String](["A", "B", "C"])
++
++[node name="TerminalA" type="StaticBody3D" parent="Puzzles"]
++script = ExtResource("3")
++node_id = "A"
++puzzle_path = NodePath("../ArcadeSequence")
++position = Vector3(1.2, 4.1, 1.0)
++
++[node name="MeshInstance3D" type="MeshInstance3D" parent="Puzzles/TerminalA"]
++mesh = SubResource("6")
++material_override = SubResource("7")
++
++[node name="TerminalB" type="StaticBody3D" parent="Puzzles"]
++script = ExtResource("3")
++node_id = "B"
++puzzle_path = NodePath("../ArcadeSequence")
++position = Vector3(2.1, 4.1, 1.0)
++
++[node name="MeshInstance3D" type="MeshInstance3D" parent="Puzzles/TerminalB"]
++mesh = SubResource("6")
++material_override = SubResource("7")
++
++[node name="TerminalC" type="StaticBody3D" parent="Puzzles"]
++script = ExtResource("3")
++node_id = "C"
++puzzle_path = NodePath("../ArcadeSequence")
++position = Vector3(3.0, 4.1, 1.0)
++
++[node name="MeshInstance3D" type="MeshInstance3D" parent="Puzzles/TerminalC"]
++mesh = SubResource("6")
++material_override = SubResource("7")
++
++[node name="ArcadeCameo" type="Area3D" parent="Cameos"]
++script = ExtResource("4")
++trigger_type = "OnPuzzleSolved"
++trigger_id = "arcade_sequence"
++subtitle = "You always beat my puzzle records."
++
++[node name="PlanetMesh" parent="Planetoids/Planetoid_01"]
++material_override = SubResource("1")
++
++[node name="ThemeProps" type="Node3D" parent="Planetoids/Planetoid_01"]
++
++[node name="Cabinet01" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("2")
++material_override = SubResource("3")
++position = Vector3(0.8, 4.2, 1.6)
++
++[node name="Cabinet02" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("2")
++material_override = SubResource("3")
++position = Vector3(1.8, 4.2, 1.6)
++
++[node name="Cabinet03" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("2")
++material_override = SubResource("3")
++position = Vector3(2.8, 4.2, 1.6)
++
++[node name="NeonRing" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("4")
++material_override = SubResource("5")
++position = Vector3(2.0, 4.9, -0.3)
+diff --git a/scenes/systems/System_GarageGalaxy.tscn b/scenes/systems/System_GarageGalaxy.tscn
+new file mode 100644
+index 0000000000000000000000000000000000000000..d16e2514543dd591075967c087e2cef791846d1c
+--- /dev/null
++++ b/scenes/systems/System_GarageGalaxy.tscn
+@@ -0,0 +1,69 @@
++[gd_scene load_steps=14 format=3]
++
++[ext_resource type="PackedScene" path="res://scenes/systems/SystemTemplate.tscn" id="1"]
++[ext_resource type="PackedScene" path="res://scenes/gameplay/MemoryCapsule.tscn" id="2"]
++[ext_resource type="Script" path="res://scripts/cameo/CameoTrigger.gd" id="3"]
++
++[sub_resource type="StandardMaterial3D" id="1"]
++albedo_color = Color(0.52, 0.54, 0.58, 1)
++metallic = 0.25
++roughness = 0.45
++
++[sub_resource type="BoxMesh" id="2"]
++size = Vector3(0.8, 0.3, 0.45)
++
++[sub_resource type="StandardMaterial3D" id="3"]
++albedo_color = Color(0.2, 0.2, 0.23, 1)
++
++[sub_resource type="CylinderMesh" id="4"]
++top_radius = 1.4
++bottom_radius = 1.4
++height = 0.04
++
++[sub_resource type="StandardMaterial3D" id="5"]
++albedo_color = Color(0.85, 0.85, 0.88, 1)
++
++[node name="System_GarageGalaxy" instance=ExtResource("1")]
++system_id = "garage_galaxy"
++
++[node name="MemoryCapsule_01" parent="Capsules"]
++capsule_id = "garage_galaxy_01"
++title = "Drive Home"
++system_id = "garage_galaxy"
++payload_type = "letter"
++payload_path = "res://data/memories/letters/garage_galaxy_letter.txt"
++hint_text = "Near the chrome asteroid"
++position = Vector3(0.7, 4.2, 1.5)
++
++[node name="MemoryCapsule_02" parent="Capsules" instance=ExtResource("2")]
++capsule_id = "garage_galaxy_02"
++title = "14 → 15"
++system_id = "garage_galaxy"
++payload_type = "letter"
++payload_path = "res://data/memories/letters/valentines_birthday_special.txt"
++position = Vector3(5, 4.2, 0)
++
++[node name="GarageCameo" type="Area3D" parent="Cameos"]
++script = ExtResource("3")
++trigger_type = "OnEnterZone"
++subtitle = "Final stop: the day I met your eyes."
++
++[node name="PlanetMesh" parent="Planetoids/Planetoid_01"]
++material_override = SubResource("1")
++
++[node name="ThemeProps" type="Node3D" parent="Planetoids/Planetoid_01"]
++
++[node name="Car01" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("2")
++material_override = SubResource("3")
++position = Vector3(1.0, 4.2, 1.1)
++
++[node name="Car02" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("2")
++material_override = SubResource("3")
++position = Vector3(2.0, 4.2, 1.1)
++
++[node name="TrackRing" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("4")
++material_override = SubResource("5")
++position = Vector3(1.5, 4.05, -0.6)
+diff --git a/scenes/systems/System_SuitsCity.tscn b/scenes/systems/System_SuitsCity.tscn
+new file mode 100644
+index 0000000000000000000000000000000000000000..f20409e5d3fe3d86cf37ae4cad781a9beb9b5458
+--- /dev/null
++++ b/scenes/systems/System_SuitsCity.tscn
+@@ -0,0 +1,71 @@
++[gd_scene load_steps=13 format=3]
++
++[ext_resource type="PackedScene" path="res://scenes/systems/SystemTemplate.tscn" id="1"]
++[ext_resource type="PackedScene" path="res://scenes/gameplay/MemoryCapsule.tscn" id="2"]
++[ext_resource type="Script" path="res://scripts/cameo/CameoTrigger.gd" id="3"]
++
++[sub_resource type="StandardMaterial3D" id="1"]
++albedo_color = Color(0.1, 0.15, 0.27, 1)
++roughness = 0.9
++
++[sub_resource type="BoxMesh" id="2"]
++size = Vector3(0.6, 1.6, 0.6)
++
++[sub_resource type="StandardMaterial3D" id="3"]
++albedo_color = Color(0.25, 0.3, 0.45, 1)
++
++[sub_resource type="BoxMesh" id="4"]
++size = Vector3(0.5, 0.25, 0.3)
++
++[sub_resource type="StandardMaterial3D" id="5"]
++albedo_color = Color(0.12, 0.12, 0.14, 1)
++
++[node name="System_SuitsCity" instance=ExtResource("1")]
++system_id = "suits_city"
++
++[node name="MemoryCapsule_01" parent="Capsules"]
++capsule_id = "suits_city_01"
++title = "Case Closed"
++system_id = "suits_city"
++payload_type = "letter"
++payload_path = "res://data/memories/letters/suits_city_letter.txt"
++hint_text = "Under the skyline bridge"
++position = Vector3(0.8, 4.2, 1.5)
++
++[node name="MemoryCapsule_02" parent="Capsules" instance=ExtResource("2")]
++capsule_id = "suits_city_02"
++title = "Case Closed"
++system_id = "suits_city"
++payload_type = "letter"
++payload_path = "res://data/memories/letters/suits_city_letter.txt"
++position = Vector3(-2, 4.2, 3)
++
++[node name="SuitsCameo" type="Area3D" parent="Cameos"]
++script = ExtResource("3")
++trigger_type = "OnEnterZone"
++subtitle = "Objection overruled: you look perfect today."
++
++[node name="PlanetMesh" parent="Planetoids/Planetoid_01"]
++material_override = SubResource("1")
++
++[node name="ThemeProps" type="Node3D" parent="Planetoids/Planetoid_01"]
++
++[node name="Tower01" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("2")
++material_override = SubResource("3")
++position = Vector3(1.0, 4.8, 0.3)
++
++[node name="Tower02" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("2")
++material_override = SubResource("3")
++position = Vector3(1.9, 4.9, 0.6)
++
++[node name="Tower03" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("2")
++material_override = SubResource("3")
++position = Vector3(2.7, 4.7, 0.2)
++
++[node name="Briefcase" type="MeshInstance3D" parent="Planetoids/Planetoid_01/ThemeProps"]
++mesh = SubResource("4")
++material_override = SubResource("5")
++position = Vector3(-0.4, 4.12, 1.7)
+diff --git a/scenes/ui/HUD.tscn b/scenes/ui/HUD.tscn
+new file mode 100644
+index 0000000000000000000000000000000000000000..9345b7c4b6ab3224851dab0a373c8c04d94ca8c5
+--- /dev/null
++++ b/scenes/ui/HUD.tscn
+@@ -0,0 +1,3 @@
++[gd_scene format=3]
++
++[node name="HUD" type="CanvasLayer"]
+diff --git a/scenes/ui/JourneyLog.tscn b/scenes/ui/JourneyLog.tscn
+new file mode 100644
+index 0000000000000000000000000000000000000000..a6d07977b6abf40f6992b447321f53ce7a281dcc
+--- /dev/null
++++ b/scenes/ui/JourneyLog.tscn
+@@ -0,0 +1,25 @@
++[gd_scene load_steps=3 format=3]
++
++[ext_resource type="Script" path="res://scripts/core/JourneyLogUI.gd" id="1"]
++[ext_resource type="PackedScene" path="res://scenes/ui/MemoryViewer.tscn" id="2"]
++
++[node name="JourneyLog" type="CanvasLayer"]
++script = ExtResource("1")
++list_path = NodePath("Panel/Margin/VBox/Entries")
++viewer_path = NodePath("MemoryViewer")
++filter_path = NodePath("Panel/Margin/VBox/Filter")
++
++[node name="Panel" type="Panel" parent="."]
++anchors_preset = 15
++
++[node name="Margin" type="MarginContainer" parent="Panel"]
++anchors_preset = 15
++
++[node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
++anchors_preset = 15
++
++[node name="Filter" type="OptionButton" parent="Panel/Margin/VBox"]
++
++[node name="Entries" type="VBoxContainer" parent="Panel/Margin/VBox"]
++
++[node name="MemoryViewer" parent="." instance=ExtResource("2")]
+diff --git a/scenes/ui/MemoryViewer.tscn b/scenes/ui/MemoryViewer.tscn
+new file mode 100644
+index 0000000000000000000000000000000000000000..f896f3e0dad174b68d4c2d78e77b51aa655e0f9e
+--- /dev/null
++++ b/scenes/ui/MemoryViewer.tscn
+@@ -0,0 +1,25 @@
++[gd_scene load_steps=2 format=3]
++
++[ext_resource type="Script" path="res://scripts/core/MemoryViewer.gd" id="1"]
++
++[node name="MemoryViewer" type="CanvasLayer"]
++script = ExtResource("1")
++title_path = NodePath("Panel/VBox/Title")
++text_path = NodePath("Panel/VBox/Text")
++image_path = NodePath("Panel/VBox/Image")
++
++[node name="Panel" type="Panel" parent="."]
++anchors_preset = 15
++
++[node name="VBox" type="VBoxContainer" parent="Panel"]
++anchors_preset = 15
++
++[node name="Title" type="Label" parent="Panel/VBox"]
++text = "Memory"
++
++[node name="Text" type="RichTextLabel" parent="Panel/VBox"]
++custom_minimum_size = Vector2(420, 170)
++
++[node name="Image" type="TextureRect" parent="Panel/VBox"]
++custom_minimum_size = Vector2(420, 200)
++expand_mode = 1
+diff --git a/scripts/ai/CreatureAI.gd b/scripts/ai/CreatureAI.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..867fb542db200d0308c57131dfe27b4ce929bd17
+--- /dev/null
++++ b/scripts/ai/CreatureAI.gd
+@@ -0,0 +1,51 @@
++extends CharacterBody3D
++class_name CreatureAI
++
++enum State { IDLE, ROAM, REACT }
++
++@export var friendly := true
++@export var roam_radius := 5.0
++@export var move_speed := 2.5
++@export var react_distance := 5.0
++@export var react_time := 2.0
++
++var state := State.IDLE
++var home_position: Vector3
++var roam_target: Vector3
++var react_timer := 0.0
++
++func _ready() -> void:
++	home_position = global_position
++	_pick_roam_target()
++
++func _physics_process(delta: float) -> void:
++	var player := get_tree().get_first_node_in_group("player") as Node3D
++	if player and global_position.distance_to(player.global_position) < react_distance:
++		state = State.REACT
++		react_timer = react_time
++
++	match state:
++		State.IDLE:
++			velocity = Vector3.ZERO
++			if randf() < 0.01:
++				state = State.ROAM
++		State.ROAM:
++			_move_toward(roam_target, delta)
++			if global_position.distance_to(roam_target) < 0.5:
++				state = State.IDLE
++				_pick_roam_target()
++		State.REACT:
++			if player:
++				var target := player.global_position if friendly else home_position - (player.global_position - home_position).normalized() * roam_radius
++				_move_toward(target, delta)
++			react_timer -= delta
++			if react_timer <= 0:
++				state = State.ROAM
++	move_and_slide()
++
++func _pick_roam_target() -> void:
++	roam_target = home_position + Vector3(randf_range(-roam_radius, roam_radius), 0, randf_range(-roam_radius, roam_radius))
++
++func _move_toward(target: Vector3, _delta: float) -> void:
++	var dir := (target - global_position).normalized()
++	velocity = dir * move_speed
+diff --git a/scripts/cameo/CameoDirector.gd b/scripts/cameo/CameoDirector.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..83c87e045c200b0166f90128117b15fe052b80be
+--- /dev/null
++++ b/scripts/cameo/CameoDirector.gd
+@@ -0,0 +1,20 @@
++extends Node3D
++class_name CameoDirector
++
++@export var ghost_scene: PackedScene
++@export var subtitle_label_path: NodePath
++
++@onready var subtitle_label: Label = get_node_or_null(subtitle_label_path)
++
++func _ready() -> void:
++	add_to_group("cameo_director")
++
++func spawn_ghost(pos: Vector3, text: String, duration: float) -> void:
++	if ghost_scene:
++		var ghost := ghost_scene.instantiate() as Node3D
++		add_child(ghost)
++		ghost.global_position = pos
++		get_tree().create_timer(duration).timeout.connect(func() -> void: ghost.queue_free())
++	if subtitle_label:
++		subtitle_label.text = text
++		get_tree().create_timer(duration).timeout.connect(func() -> void: subtitle_label.text = "")
+diff --git a/scripts/cameo/CameoGhost.gd b/scripts/cameo/CameoGhost.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..dfafd2acb0e04ab9d98da5401756a94047f7f0ba
+--- /dev/null
++++ b/scripts/cameo/CameoGhost.gd
+@@ -0,0 +1,2 @@
++extends Node3D
++class_name CameoGhost
+diff --git a/scripts/cameo/CameoTrigger.gd b/scripts/cameo/CameoTrigger.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..65cfe035cabc78129cf7ff6514c3584260954aa4
+--- /dev/null
++++ b/scripts/cameo/CameoTrigger.gd
+@@ -0,0 +1,30 @@
++extends Area3D
++class_name CameoTrigger
++
++@export var trigger_type := "OnEnterZone"
++@export var trigger_id := ""
++@export_multiline var subtitle := "I am here with you."
++@export var duration := 2.0
++@export var one_shot := true
++
++var fired := false
++
++func _ready() -> void:
++	add_to_group("cameo_trigger")
++	body_entered.connect(_on_body_entered)
++
++func _on_body_entered(body: Node) -> void:
++	if trigger_type == "OnEnterZone" and body is PlayerController and not fired:
++		_fire()
++
++func fire_external(event_type: String, event_id: String) -> void:
++	if fired:
++		return
++	if trigger_type == event_type and trigger_id == event_id:
++		_fire()
++
++func _fire() -> void:
++	fired = one_shot
++	var director := get_tree().get_first_node_in_group("cameo_director")
++	if director:
++		director.spawn_ghost(global_position, subtitle, duration)
+diff --git a/scripts/core/ConfigLoader.gd b/scripts/core/ConfigLoader.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..f86f482ab3425ee4bf5c7cf0fec51c060a7b9317
+--- /dev/null
++++ b/scripts/core/ConfigLoader.gd
+@@ -0,0 +1,27 @@
++extends Node
++class_name ConfigLoader
++
++const SYSTEMS_PATH := "res://data/systems/systems.json"
++
++var systems_data: Dictionary = {}
++
++func _ready() -> void:
++	systems_data = _load_json(SYSTEMS_PATH)
++
++func _load_json(path: String) -> Dictionary:
++	if not FileAccess.file_exists(path):
++		return {}
++	var f := FileAccess.open(path, FileAccess.READ)
++	if not f:
++		return {}
++	var parsed = JSON.parse_string(f.get_as_text())
++	return parsed if parsed is Dictionary else {}
++
++func get_systems() -> Array:
++	return systems_data.get("systems", [])
++
++func get_system_by_id(system_id: String) -> Dictionary:
++	for s in get_systems():
++		if s.get("system_id", "") == system_id:
++			return s
++	return {}
+diff --git a/scripts/core/GameState.gd b/scripts/core/GameState.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..b56fb0aec8c8b32598ed163900c014c9d3470dbf
+--- /dev/null
++++ b/scripts/core/GameState.gd
+@@ -0,0 +1,12 @@
++extends Node
++class_name GameState
++
++var current_system_id := ""
++var ship_repair_stage := 0
++
++func mark_system_entered(system_id: String) -> void:
++	current_system_id = system_id
++
++func update_ship_repair_progress() -> void:
++	var unlocked_count := SaveManager.get_unlocked_entries().size()
++	ship_repair_stage = min(3, int(unlocked_count / 2))
+diff --git a/scripts/core/JourneyLogUI.gd b/scripts/core/JourneyLogUI.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..6b1d953d389bc3d54d53b98d6347f6a3167874f5
+--- /dev/null
++++ b/scripts/core/JourneyLogUI.gd
+@@ -0,0 +1,47 @@
++extends CanvasLayer
++class_name JourneyLogUI
++
++@export var list_path: NodePath
++@export var viewer_path: NodePath
++@export var filter_path: NodePath
++
++@onready var list: VBoxContainer = get_node(list_path)
++@onready var viewer: CanvasLayer = get_node(viewer_path)
++@onready var filter: OptionButton = get_node_or_null(filter_path)
++
++func _ready() -> void:
++	SaveManager.capsule_unlocked.connect(_on_unlocked)
++	if filter:
++		filter.clear()
++		filter.add_item("all")
++		for sys in ConfigLoader.get_systems():
++			filter.add_item(sys.get("system_id", ""))
++		filter.item_selected.connect(func(_idx: int) -> void: rebuild())
++	rebuild()
++	visible = false
++
++func _input(event: InputEvent) -> void:
++	if event.is_action_pressed("journey_log"):
++		visible = not visible
++		if visible:
++			SoundManager.play_sfx("ui_open", -10.0)
++			rebuild()
++		else:
++			SoundManager.play_sfx("ui_close", -10.0)
++
++func _on_unlocked(_capsule_id: String) -> void:
++	rebuild()
++
++func rebuild() -> void:
++	for c in list.get_children():
++		c.queue_free()
++	var selected_system := "all"
++	if filter and filter.get_item_count() > 0:
++		selected_system = filter.get_item_text(filter.selected)
++	for entry in SaveManager.get_unlocked_entries():
++		if selected_system != "all" and entry.get("system_id", "") != selected_system:
++			continue
++		var b := Button.new()
++		b.text = "%s | %s" % [entry.get("title", "Memory"), entry.get("system_id", "")]
++		b.pressed.connect(func() -> void: viewer.show_entry(entry))
++		list.add_child(b)
+diff --git a/scripts/core/MemoryViewer.gd b/scripts/core/MemoryViewer.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..f131363921b7c4657c24df639676914cc4705db8
+--- /dev/null
++++ b/scripts/core/MemoryViewer.gd
+@@ -0,0 +1,30 @@
++extends CanvasLayer
++class_name MemoryViewer
++
++@export var title_path: NodePath
++@export var text_path: NodePath
++@export var image_path: NodePath
++
++@onready var title_label: Label = get_node(title_path)
++@onready var text_label: RichTextLabel = get_node(text_path)
++@onready var image_rect: TextureRect = get_node(image_path)
++
++func _ready() -> void:
++	add_to_group("memory_viewer")
++	visible = false
++
++func show_entry(entry: Dictionary) -> void:
++	title_label.text = entry.get("title", "Memory")
++	text_label.text = ""
++	image_rect.texture = null
++	var ptype := entry.get("payload_type", "letter")
++	var path := entry.get("payload_path", "")
++	if ptype == "letter" and not path.is_empty() and FileAccess.file_exists(path):
++		var f := FileAccess.open(path, FileAccess.READ)
++		if f:
++			text_label.text = f.get_as_text()
++	elif ptype == "image" and not path.is_empty():
++		var tex := load(path)
++		if tex:
++			image_rect.texture = tex
++	visible = true
+diff --git a/scripts/core/SaveManager.gd b/scripts/core/SaveManager.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..e04859e3a20f4bd1486324432d11400ad65e50c9
+--- /dev/null
++++ b/scripts/core/SaveManager.gd
+@@ -0,0 +1,57 @@
++extends Node
++class_name SaveManager
++
++const SAVE_PATH := "user://save.json"
++
++signal capsule_unlocked(capsule_id: String)
++
++var save_data: Dictionary = {
++	"unlocked": {},
++	"inventory_cosmetics": []
++}
++
++func _ready() -> void:
++	load_save()
++
++func reset_save() -> void:
++	save_data = {"unlocked": {}, "inventory_cosmetics": []}
++	write_save()
++
++func load_save() -> Dictionary:
++	if not FileAccess.file_exists(SAVE_PATH):
++		write_save()
++		return save_data
++	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
++	if f:
++		var parsed = JSON.parse_string(f.get_as_text())
++		if parsed is Dictionary:
++			save_data = parsed
++	if not save_data.has("unlocked"):
++		save_data["unlocked"] = {}
++	return save_data
++
++func write_save() -> void:
++	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
++	if f:
++		f.store_string(JSON.stringify(save_data, "\t"))
++
++func unlock_capsule(capsule_id: String, entry: Dictionary) -> bool:
++	if save_data["unlocked"].has(capsule_id):
++		return false
++	entry = entry.duplicate(true)
++	entry["unlocked_at"] = Time.get_unix_time_from_system()
++	save_data["unlocked"][capsule_id] = entry
++	write_save()
++	emit_signal("capsule_unlocked", capsule_id)
++	return true
++
++func is_capsule_unlocked(capsule_id: String) -> bool:
++	return save_data["unlocked"].has(capsule_id)
++
++func get_unlocked_entries() -> Array:
++	var out: Array = []
++	for capsule_id in save_data["unlocked"].keys():
++		var item: Dictionary = save_data["unlocked"][capsule_id]
++		item["capsule_id"] = capsule_id
++		out.append(item)
++	return out
+diff --git a/scripts/core/SoundManager.gd b/scripts/core/SoundManager.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..b118681ff3ae2d1473efbd535277e6997ea16577
+--- /dev/null
++++ b/scripts/core/SoundManager.gd
+@@ -0,0 +1,68 @@
++extends Node
++class_name SoundManager
++
++const SFX_PATHS := {
++	"step_soft": "res://assets/audio/step_soft.ogg",
++	"jump_soft": "res://assets/audio/jump_soft.ogg",
++	"land_soft": "res://assets/audio/land_soft.ogg",
++	"air_float": "res://assets/audio/air_float.ogg",
++	"capsule_open": "res://assets/audio/capsule_open.ogg",
++	"memory_unlock": "res://assets/audio/memory_unlock.ogg",
++	"ui_open": "res://assets/audio/ui_open.ogg",
++	"ui_close": "res://assets/audio/ui_close.ogg",
++	"portal_warp": "res://assets/audio/portal_warp.ogg",
++	"portal_arrive": "res://assets/audio/portal_arrive.ogg",
++	"heartbeat_soft": "res://assets/audio/heartbeat_soft.ogg"
++}
++
++var _streams: Dictionary = {}
++var _one_shot_players: Array[AudioStreamPlayer] = []
++var _loop_players: Dictionary = {}
++
++func _ready() -> void:
++	for name in SFX_PATHS.keys():
++		var stream := load(SFX_PATHS[name])
++		if stream:
++			_streams[name] = stream
++	for i in range(6):
++		var p := AudioStreamPlayer.new()
++		add_child(p)
++		_one_shot_players.append(p)
++
++func play_sfx(name: String, volume_db := -10.0, pitch := 1.0) -> void:
++	var stream: AudioStream = _streams.get(name)
++	if stream == null:
++		return
++	var player := _get_free_one_shot_player()
++	if player == null:
++		return
++	player.stream = stream
++	player.volume_db = volume_db
++	player.pitch_scale = pitch
++	player.play()
++
++func play_loop(name: String, volume_db := -14.0, pitch := 1.0) -> void:
++	var stream: AudioStream = _streams.get(name)
++	if stream == null:
++		return
++	var player := _loop_players.get(name)
++	if player == null:
++		player = AudioStreamPlayer.new()
++		add_child(player)
++		_loop_players[name] = player
++	player.stream = stream
++	player.volume_db = volume_db
++	player.pitch_scale = pitch
++	if not player.playing:
++		player.play()
++
++func stop_loop(name: String) -> void:
++	var player := _loop_players.get(name)
++	if player and player.playing:
++		player.stop()
++
++func _get_free_one_shot_player() -> AudioStreamPlayer:
++	for p in _one_shot_players:
++		if not p.playing:
++			return p
++	return _one_shot_players[0] if _one_shot_players.size() > 0 else null
+diff --git a/scripts/gameplay/Interactable.gd b/scripts/gameplay/Interactable.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..39f66302f4efd60caeae168889c7337b5810b21b
+--- /dev/null
++++ b/scripts/gameplay/Interactable.gd
+@@ -0,0 +1,8 @@
++extends Node
++class_name Interactable
++
++func interact(_player: Node) -> void:
++	pass
++
++func get_prompt_text() -> String:
++	return "Interact"
+diff --git a/scripts/gameplay/Inventory.gd b/scripts/gameplay/Inventory.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..f4272757a9672cc8c8cd75f112cb85f8a85b2a7c
+--- /dev/null
++++ b/scripts/gameplay/Inventory.gd
+@@ -0,0 +1,50 @@
++extends Node
++class_name Inventory
++
++@export var slot_count := 4
++var slots: Array[Item] = []
++var selected_index := 0
++
++func _ready() -> void:
++	slots.resize(slot_count)
++
++func add_item(item: Item) -> bool:
++	for i in range(slots.size()):
++		if slots[i] == null:
++			slots[i] = item
++			return true
++	return false
++
++func switch_item() -> void:
++	if slots.is_empty():
++		return
++	selected_index = (selected_index + 1) % slots.size()
++
++func get_selected_item() -> Item:
++	if slots.is_empty():
++		return null
++	return slots[selected_index]
++
++func has_item(item_id: String) -> bool:
++	for i in slots:
++		if i and i.item_id == item_id:
++			return true
++	return false
++
++func consume_item(item_id: String) -> bool:
++	for idx in range(slots.size()):
++		var i := slots[idx]
++		if i and i.item_id == item_id:
++			slots[idx] = null
++			return true
++	return false
++
++func drop_current_item(world_pos: Vector3) -> void:
++	var item := get_selected_item()
++	if item == null:
++		return
++	if item.drop_scene:
++		var instance := item.drop_scene.instantiate() as Node3D
++		get_tree().current_scene.add_child(instance)
++		instance.global_position = world_pos + Vector3(0, 1, 0)
++	slots[selected_index] = null
+diff --git a/scripts/gameplay/Item.gd b/scripts/gameplay/Item.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..f5877b9e66ef866df94fc153e58f1bf7f17a042e
+--- /dev/null
++++ b/scripts/gameplay/Item.gd
+@@ -0,0 +1,6 @@
++extends Resource
++class_name Item
++
++@export var item_id := ""
++@export var display_name := ""
++@export var drop_scene: PackedScene
+diff --git a/scripts/gameplay/ItemPickup.gd b/scripts/gameplay/ItemPickup.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..7d5fe173a13c6e0aa76421ba146d8e10b91628db
+--- /dev/null
++++ b/scripts/gameplay/ItemPickup.gd
+@@ -0,0 +1,15 @@
++extends Area3D
++
++@export var item_id := "key_token"
++@export var display_name := "Key Token"
++
++func _ready() -> void:
++	body_entered.connect(_on_body_entered)
++
++func _on_body_entered(body: Node) -> void:
++	if body is PlayerController:
++		var item := Item.new()
++		item.item_id = item_id
++		item.display_name = display_name
++		body.inventory.add_item(item)
++		queue_free()
+diff --git a/scripts/gameplay/MemoryCapsule.gd b/scripts/gameplay/MemoryCapsule.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..87f3b8529b19c26ed509f404a8d45167050bdfbc
+--- /dev/null
++++ b/scripts/gameplay/MemoryCapsule.gd
+@@ -0,0 +1,44 @@
++extends Area3D
++class_name MemoryCapsule
++
++@export var capsule_id := ""
++@export var title := ""
++@export var system_id := ""
++@export var payload_type := "letter"
++@export var payload_path := ""
++@export var hint_text := ""
++@export var required_puzzle := ""
++
++@onready var animation_player: AnimationPlayer = $AnimationPlayer
++
++func _ready() -> void:
++	if SaveManager.is_capsule_unlocked(capsule_id):
++		visible = false
++
++func can_open() -> bool:
++	if required_puzzle.is_empty():
++		return true
++	return get_tree().get_first_node_in_group("puzzle_state").is_solved(required_puzzle)
++
++func interact(_player: Node) -> void:
++	if SaveManager.is_capsule_unlocked(capsule_id) or not can_open():
++		return
++	if animation_player and animation_player.has_animation("open"):
++		animation_player.play("open")
++	SoundManager.play_sfx("capsule_open", -10.0)
++	var entry := {
++		"title": title,
++		"system_id": system_id,
++		"payload_type": payload_type,
++		"payload_path": payload_path,
++		"hint": hint_text
++	}
++	var unlocked := SaveManager.unlock_capsule(capsule_id, entry)
++	if unlocked:
++		SoundManager.play_sfx("memory_unlock", -9.0)
++		if capsule_id == "garage_galaxy_02":
++			SoundManager.play_sfx("heartbeat_soft", -18.0)
++	visible = false
++	var viewer := get_tree().get_first_node_in_group("memory_viewer")
++	if viewer:
++		viewer.show_entry(entry)
+diff --git a/scripts/player/CameraRig.gd b/scripts/player/CameraRig.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..b0fa0ff1d4f0df9006cc3022e9c4da70fab2868f
+--- /dev/null
++++ b/scripts/player/CameraRig.gd
+@@ -0,0 +1,37 @@
++extends Node3D
++class_name CameraRig
++
++@export var target_path: NodePath
++@export var follow_smooth := 8.0
++@export var orbit_sensitivity := 0.007
++@export var min_pitch := -1.0
++@export var max_pitch := 0.35
++@export var zoom_step := 0.8
++@export var min_zoom := 3.0
++@export var max_zoom := 12.0
++
++@onready var pivot: Node3D = $Pivot
++@onready var spring_arm: SpringArm3D = $Pivot/SpringArm3D
++
++var yaw := 0.0
++var pitch := -0.25
++
++func _ready() -> void:
++	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
++
++func _unhandled_input(event: InputEvent) -> void:
++	if event is InputEventMouseMotion:
++		yaw -= event.relative.x * orbit_sensitivity
++		pitch = clamp(pitch - event.relative.y * orbit_sensitivity, min_pitch, max_pitch)
++	if event.is_action_pressed("zoom_in"):
++		spring_arm.spring_length = max(min_zoom, spring_arm.spring_length - zoom_step)
++	if event.is_action_pressed("zoom_out"):
++		spring_arm.spring_length = min(max_zoom, spring_arm.spring_length + zoom_step)
++
++func _process(delta: float) -> void:
++	var target := get_node_or_null(target_path) as Node3D
++	if not target:
++		return
++	global_position = global_position.lerp(target.global_position, follow_smooth * delta)
++	rotation.y = yaw
++	pivot.rotation.x = pitch
+diff --git a/scripts/player/GravityMotor.gd b/scripts/player/GravityMotor.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..cd439263ea826f1bcbd77f0f277595826723de39
+--- /dev/null
++++ b/scripts/player/GravityMotor.gd
+@@ -0,0 +1,27 @@
++extends Node
++class_name GravityMotor
++
++@export var gravity_scale := 22.0
++@export var align_speed := 8.0
++
++var active_gravity_body: GravityBody
++var gravity_dir: Vector3 = Vector3.DOWN
++
++func set_active_gravity_body(body: GravityBody) -> void:
++	active_gravity_body = body
++
++func compute_gravity(owner_node: Node3D) -> Vector3:
++	if active_gravity_body and is_instance_valid(active_gravity_body):
++		gravity_dir = active_gravity_body.get_gravity_vector(owner_node.global_position).normalized()
++	else:
++		gravity_dir = Vector3.DOWN
++	return gravity_dir * gravity_scale
++
++func align_to_gravity(owner_node: Node3D, delta: float) -> void:
++	var up := -gravity_dir
++	var forward := -owner_node.global_transform.basis.z
++	var tangent_forward := (forward - up * forward.dot(up)).normalized()
++	if tangent_forward.length() < 0.01:
++		tangent_forward = owner_node.global_transform.basis.x.cross(up).normalized()
++	var target_basis := Basis.looking_at(tangent_forward, up, true)
++	owner_node.global_transform.basis = owner_node.global_transform.basis.slerp(target_basis, align_speed * delta).orthonormalized()
+diff --git a/scripts/player/InteractionRay.gd b/scripts/player/InteractionRay.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..c584b5ef6841932d1f69f5f85ce260eccb4bde02
+--- /dev/null
++++ b/scripts/player/InteractionRay.gd
+@@ -0,0 +1,10 @@
++extends RayCast3D
++class_name InteractionRay
++
++func get_interactable() -> Node:
++	if not is_colliding():
++		return null
++	var collider := get_collider()
++	if collider and collider.has_method("interact"):
++		return collider
++	return null
+diff --git a/scripts/player/PlayerController.gd b/scripts/player/PlayerController.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..e80a797ac028139916adf98fe880d37604d091f7
+--- /dev/null
++++ b/scripts/player/PlayerController.gd
+@@ -0,0 +1,113 @@
++extends CharacterBody3D
++class_name PlayerController
++
++@export var walk_speed := 5.0
++@export var run_speed := 8.5
++@export var accel := 20.0
++@export var friction := 12.0
++@export var air_control := 0.35
++@export var jump_impulse := 8.0
++@export var jump_hold_time := 0.2
++@export var coyote_time := 0.12
++@export var max_slope_angle := 45.0
++
++@onready var ground_cast: RayCast3D = $GroundCast
++@onready var interaction_ray: InteractionRay = $InteractionRay
++@onready var gravity_sensor: Area3D = $GravitySensor
++@onready var gravity_motor: GravityMotor = $GravityMotor
++@onready var inventory: Inventory = $Inventory
++
++var jump_hold_elapsed := 0.0
++var coyote_timer := 0.0
++var jump_pressed := false
++var was_grounded := false
++
++func _ready() -> void:
++	floor_max_angle = deg_to_rad(max_slope_angle)
++	gravity_sensor.area_entered.connect(_on_gravity_area_entered)
++	gravity_sensor.area_exited.connect(_on_gravity_area_exited)
++	was_grounded = _is_grounded()
++
++func _physics_process(delta: float) -> void:
++	var gravity_vec := gravity_motor.compute_gravity(self)
++	velocity += gravity_vec * delta
++	gravity_motor.align_to_gravity(self, delta)
++
++	var up_dir := -gravity_motor.gravity_dir
++	set_up_direction(up_dir)
++	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
++	var cam := get_viewport().get_camera_3d()
++	var forward := -global_transform.basis.z
++	var right := global_transform.basis.x
++	if cam:
++		forward = (-cam.global_transform.basis.z - up_dir * (-cam.global_transform.basis.z).dot(up_dir)).normalized()
++		right = forward.cross(up_dir).normalized()
++	var desired := (right * input.x + forward * input.y)
++	if desired.length() > 1.0:
++		desired = desired.normalized()
++	var speed := run_speed if Input.is_action_pressed("run") else walk_speed
++	var target_vel := desired * speed
++
++	var tangential_vel := velocity - up_dir * velocity.dot(up_dir)
++	var grounded := _is_grounded()
++	var control := 1.0 if grounded else air_control
++	tangential_vel = tangential_vel.lerp(target_vel, accel * control * delta)
++	if desired.length() < 0.1 and grounded:
++		tangential_vel = tangential_vel.lerp(Vector3.ZERO, friction * delta)
++	velocity = tangential_vel + up_dir * velocity.dot(up_dir)
++
++	if grounded:
++		coyote_timer = coyote_time
++	else:
++		coyote_timer = max(0.0, coyote_timer - delta)
++
++	if Input.is_action_just_pressed("jump"):
++		jump_pressed = true
++		jump_hold_elapsed = 0.0
++		if grounded or coyote_timer > 0.0:
++			velocity += up_dir * jump_impulse
++			coyote_timer = 0.0
++			SoundManager.play_sfx("jump_soft", -10.0)
++
++	if jump_pressed and Input.is_action_pressed("jump") and jump_hold_elapsed < jump_hold_time:
++		velocity += up_dir * (jump_impulse * 0.45) * delta
++		jump_hold_elapsed += delta
++	if Input.is_action_just_released("jump"):
++		jump_pressed = false
++
++	move_and_slide()
++	_update_movement_sfx(desired.length() > 0.15)
++
++	if Input.is_action_just_pressed("action"):
++		var interactable := interaction_ray.get_interactable()
++		if interactable:
++			interactable.interact(self)
++	if Input.is_action_just_pressed("switch_item"):
++		inventory.switch_item()
++	if Input.is_action_just_pressed("drop_item"):
++		inventory.drop_current_item(global_position)
++
++func _update_movement_sfx(is_walking: bool) -> void:
++	var grounded := _is_grounded()
++	if grounded and not was_grounded:
++		SoundManager.play_sfx("land_soft", -10.0)
++	if grounded and is_walking:
++		SoundManager.play_loop("step_soft", -14.0)
++	else:
++		SoundManager.stop_loop("step_soft")
++	if not grounded and velocity.dot(gravity_motor.gravity_dir) > 2.0:
++		SoundManager.play_loop("air_float", -16.0)
++	else:
++		SoundManager.stop_loop("air_float")
++	was_grounded = grounded
++
++func _is_grounded() -> bool:
++	return is_on_floor() or ground_cast.is_colliding()
++
++func _on_gravity_area_entered(area: Area3D) -> void:
++	if area is GravityBody:
++		gravity_motor.set_active_gravity_body(area)
++
++func _on_gravity_area_exited(area: Area3D) -> void:
++	if area == gravity_motor.active_gravity_body:
++		gravity_motor.set_active_gravity_body(null)
+diff --git a/scripts/puzzles/KeyLockInteractable.gd b/scripts/puzzles/KeyLockInteractable.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..e056578f1dbe48faccf95f6d0377931f773132a3
+--- /dev/null
++++ b/scripts/puzzles/KeyLockInteractable.gd
+@@ -0,0 +1,8 @@
++extends StaticBody3D
++
++@export var puzzle_path: NodePath
++
++func interact(player: Node) -> void:
++	var puzzle := get_node_or_null(puzzle_path) as KeyLockPuzzle
++	if puzzle and player is PlayerController:
++		puzzle.try_unlock(player)
+diff --git a/scripts/puzzles/KeyLockPuzzle.gd b/scripts/puzzles/KeyLockPuzzle.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..2499c968526af80c413c498ee414151cc05bd984
+--- /dev/null
++++ b/scripts/puzzles/KeyLockPuzzle.gd
+@@ -0,0 +1,10 @@
++extends PuzzleBase
++class_name KeyLockPuzzle
++
++@export var required_item_id := "key"
++
++func try_unlock(player: PlayerController) -> void:
++	if complete:
++		return
++	if player.inventory.consume_item(required_item_id):
++		solve()
+diff --git a/scripts/puzzles/PuzzleBase.gd b/scripts/puzzles/PuzzleBase.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..3d4a1aa06d26515cb0b775933baeb197910a16ff
+--- /dev/null
++++ b/scripts/puzzles/PuzzleBase.gd
+@@ -0,0 +1,18 @@
++extends Node3D
++class_name PuzzleBase
++
++signal solved(puzzle_id: String)
++
++@export var puzzle_id := ""
++var complete := false
++
++func solve() -> void:
++	if complete:
++		return
++	complete = true
++	var state := get_tree().get_first_node_in_group("puzzle_state")
++	if state:
++		state.mark_solved(puzzle_id)
++	emit_signal("solved", puzzle_id)
++	for trigger in get_tree().get_nodes_in_group("cameo_trigger"):
++		trigger.fire_external("OnPuzzleSolved", puzzle_id)
+diff --git a/scripts/puzzles/PuzzleState.gd b/scripts/puzzles/PuzzleState.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..edf675ec965a103ecf7832c868fd7466878e671a
+--- /dev/null
++++ b/scripts/puzzles/PuzzleState.gd
+@@ -0,0 +1,13 @@
++extends Node
++class_name PuzzleState
++
++var solved: Dictionary = {}
++
++func _ready() -> void:
++	add_to_group("puzzle_state")
++
++func mark_solved(puzzle_id: String) -> void:
++	solved[puzzle_id] = true
++
++func is_solved(puzzle_id: String) -> bool:
++	return solved.get(puzzle_id, false)
+diff --git a/scripts/puzzles/SequencePuzzle.gd b/scripts/puzzles/SequencePuzzle.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..1f5681851ab68f8354632d366fd424c37555592e
+--- /dev/null
++++ b/scripts/puzzles/SequencePuzzle.gd
+@@ -0,0 +1,16 @@
++extends PuzzleBase
++class_name SequencePuzzle
++
++@export var correct_order: Array[String] = ["A", "B", "C"]
++var current: Array[String] = []
++
++func activate(node_id: String) -> void:
++	if complete:
++		return
++	current.append(node_id)
++	for i in range(current.size()):
++		if current[i] != correct_order[i]:
++			current.clear()
++			return
++	if current.size() == correct_order.size():
++		solve()
+diff --git a/scripts/puzzles/SequenceTerminal.gd b/scripts/puzzles/SequenceTerminal.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..6689db3fbd16312b5fbdac4d232031d16b8f5d8d
+--- /dev/null
++++ b/scripts/puzzles/SequenceTerminal.gd
+@@ -0,0 +1,9 @@
++extends StaticBody3D
++
++@export var node_id := "A"
++@export var puzzle_path: NodePath
++
++func interact(_player: Node) -> void:
++	var puzzle := get_node_or_null(puzzle_path) as SequencePuzzle
++	if puzzle:
++		puzzle.activate(node_id)
+diff --git a/scripts/world/ExitPortal.gd b/scripts/world/ExitPortal.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..2aa4a5ec8ae0de0091ff24ba2cbc3273c1686f9e
+--- /dev/null
++++ b/scripts/world/ExitPortal.gd
+@@ -0,0 +1,10 @@
++extends Area3D
++
++func _ready() -> void:
++	body_entered.connect(_on_body_entered)
++
++func _on_body_entered(body: Node) -> void:
++	if body is PlayerController:
++		var manager := get_tree().get_first_node_in_group("system_manager")
++		if manager:
++			manager.return_to_hub()
+diff --git a/scripts/world/GravityBody.gd b/scripts/world/GravityBody.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..c74451fc0e2753af5226e7b9f7076b0c52bcf982
+--- /dev/null
++++ b/scripts/world/GravityBody.gd
+@@ -0,0 +1,13 @@
++extends Area3D
++class_name GravityBody
++
++@export var gravity_strength := 25.0
++@export var center_node_path: NodePath
++
++func get_gravity_vector(world_pos: Vector3) -> Vector3:
++	var center := global_position
++	if not center_node_path.is_empty():
++		var center_node := get_node_or_null(center_node_path) as Node3D
++		if center_node:
++			center = center_node.global_position
++	return (center - world_pos).normalized() * gravity_strength
+diff --git a/scripts/world/PlanetPortal.gd b/scripts/world/PlanetPortal.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..5c2afa18059d79aa357d057f73cbcab08b88976a
+--- /dev/null
++++ b/scripts/world/PlanetPortal.gd
+@@ -0,0 +1,15 @@
++extends Area3D
++class_name PlanetPortal
++
++@export var system_id := ""
++
++func _ready() -> void:
++	body_entered.connect(_on_body_entered)
++
++func _on_body_entered(body: Node) -> void:
++	if body is PlayerController:
++		var system := ConfigLoader.get_system_by_id(system_id)
++		if system.has("scene"):
++			SoundManager.play_sfx("portal_warp", -8.0)
++			GameState.mark_system_entered(system_id)
++			get_tree().change_scene_to_file(system["scene"])
+diff --git a/scripts/world/SystemManager.gd b/scripts/world/SystemManager.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c2db046c86b8ce3141917c7fa55d1b852a5cb1f
+--- /dev/null
++++ b/scripts/world/SystemManager.gd
+@@ -0,0 +1,14 @@
++extends Node3D
++class_name SystemManager
++
++@export var system_id := ""
++@export var hub_scene_path := "res://scenes/hub/Hub.tscn"
++
++func _ready() -> void:
++	add_to_group("system_manager")
++	GameState.mark_system_entered(system_id)
++	SoundManager.play_sfx("portal_arrive", -10.0)
++
++func return_to_hub() -> void:
++	GameState.update_ship_repair_progress()
++	get_tree().change_scene_to_file(hub_scene_path)
+diff --git a/tests/conftest.py b/tests/conftest.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..2a855d9fdb8debae0b082088580a4c41e499e33c
+--- /dev/null
++++ b/tests/conftest.py
+@@ -0,0 +1,6 @@
++import sys
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++if str(ROOT) not in sys.path:
++    sys.path.insert(0, str(ROOT))
+diff --git a/tests/test_save_flow.py b/tests/test_save_flow.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..c8230d34ab45a2758dd2cf6293416e0092996b59
+--- /dev/null
++++ b/tests/test_save_flow.py
+@@ -0,0 +1,25 @@
++from pathlib import Path
++
++from tools.save_logic import SaveData, SaveRepo, unlock_capsule
++
++
++def test_save_load_roundtrip(tmp_path: Path):
++    repo = SaveRepo(tmp_path / "save.json")
++    data = SaveData()
++    unlock_capsule(data, "gaming_01", {"title": "Arcade Star", "system_id": "gaming_arcade"})
++    repo.save(data)
++
++    loaded = repo.load()
++    assert "gaming_01" in loaded.unlocked
++    assert loaded.unlocked["gaming_01"]["title"] == "Arcade Star"
++
++
++def test_unlock_deduplicates_and_gallery_data_present():
++    data = SaveData()
++    first = unlock_capsule(data, "football_01", {"title": "Stadium Lights", "payload_type": "letter"})
++    second = unlock_capsule(data, "football_01", {"title": "Stadium Lights"})
++
++    assert first is True
++    assert second is False
++    assert data.unlocked["football_01"]["payload_type"] == "letter"
++    assert "unlocked_at" in data.unlocked["football_01"]
+diff --git a/tools/__init__.py b/tools/__init__.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/tools/save_logic.py b/tools/save_logic.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..fb56c3b5b432eb9bd5eec4ee7715592673feb160
+--- /dev/null
++++ b/tools/save_logic.py
+@@ -0,0 +1,39 @@
++from __future__ import annotations
++
++import json
++from dataclasses import dataclass, field
++from pathlib import Path
++from time import time
++from typing import Dict, Any
++
++
++@dataclass
++class SaveData:
++    unlocked: Dict[str, Dict[str, Any]] = field(default_factory=dict)
++    inventory_cosmetics: list[str] = field(default_factory=list)
++
++
++class SaveRepo:
++    def __init__(self, path: Path):
++        self.path = path
++
++    def load(self) -> SaveData:
++        if not self.path.exists():
++            return SaveData()
++        raw = json.loads(self.path.read_text())
++        return SaveData(
++            unlocked=raw.get("unlocked", {}),
++            inventory_cosmetics=raw.get("inventory_cosmetics", []),
++        )
++
++    def save(self, data: SaveData) -> None:
++        self.path.write_text(json.dumps(data.__dict__, indent=2))
++
++
++def unlock_capsule(data: SaveData, capsule_id: str, entry: Dict[str, Any]) -> bool:
++    if capsule_id in data.unlocked:
++        return False
++    payload = dict(entry)
++    payload["unlocked_at"] = int(time())
++    data.unlocked[capsule_id] = payload
++    return True
